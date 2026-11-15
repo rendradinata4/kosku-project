@@ -34,6 +34,158 @@ function updateFavUI(k) {
   $("#favCount").textContent = Fav.get().length;
 }
 
+// ---------- Rating & ulasan ----------
+// Deret 5 bintang (n terisi). Teks dari pengguna selalu di-escape dengan esc() sebelum ditempel.
+const bintangHtml = (n) =>
+  [1, 2, 3, 4, 5].map((i) => `<span class="material-symbols-outlined bt ${i <= n ? "on" : ""}">star</span>`).join("");
+
+async function mulaiUlasan(k) {
+  const profil = await Auth.profile().catch(() => null); // null = belum login
+  let daftar = [];
+  let pilih = 0; // bintang yang dipilih di form
+  let semua = false; // false = tampilkan 5 ulasan pertama
+  const BATAS = 5;
+
+  const pesan = (teks, jenis = "error") => {
+    const el = $("#ulPesan");
+    el.textContent = teks;
+    el.className = "ul-pesan " + jenis;
+    el.hidden = !teks;
+  };
+  const setPilih = (n) => {
+    pilih = n;
+    document.querySelectorAll(".ul-star").forEach((b) => {
+      const on = +b.dataset.bintang <= n;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-checked", +b.dataset.bintang === n);
+    });
+  };
+
+  // Hanya pencari kos yang boleh menulis. Pemilik dan admin melihat catatan, bukan form.
+  const bolehTulis = !profil || profil.role === "pencari";
+  $("#ulForm").hidden = !bolehTulis;
+  if (!bolehTulis) {
+    $("#ulCatatan").hidden = false;
+    $("#ulCatatan").textContent =
+      profil.role === "pemilik" ? "Akun pemilik kos tidak dapat memberi rating atau ulasan." : "Akun admin tidak dapat memberi ulasan, tetapi dapat menghapus ulasan yang melanggar.";
+  }
+
+  // Menggambar ulang ringkasan, daftar ulasan, dan tulisan rating di bagian atas halaman
+  function gambar() {
+    const r = Ulasan.ringkas(daftar);
+    $("#rateBadge").innerHTML = r.n
+      ? `${icon("star")} ${r.rata} <span style="font-weight:400">/ 5.0 · ${r.n} ulasan</span>`
+      : `${icon("star")} Belum ada rating`;
+    $("#factRating").textContent = r.n ? `${r.rata} / 5.0` : "Belum ada";
+
+    $("#ulRingkas").innerHTML = r.n
+      ? `<div class="ul-ringkas"><div class="ul-skor"><b>${r.rata}</b><div class="ul-bintang">${bintangHtml(Math.round(r.rata))}</div><small>${r.n} ulasan</small></div>
+          <div class="ul-sebaran">${[5, 4, 3, 2, 1].map((i) => `<div><span>${i}</span><div class="ul-trek"><i style="width:${(r.sebaran[i] / r.n) * 100}%"></i></div><em>${r.sebaran[i]}</em></div>`).join("")}</div></div>`
+      : `<div class="ul-kosong">${icon("reviews")}<p><b>Belum ada rating</b><br>Belum ada pengguna yang memberikan rating atau komentar untuk kos ini. Jadilah yang pertama!</p></div>`;
+
+    const tampil = semua ? daftar : daftar.slice(0, BATAS);
+    $("#ulDaftar").innerHTML = r.n
+      ? `<ul class="ul-list">${tampil
+          .map((u) => {
+            const milikSaya = profil && u.user_id === profil.id;
+            const bisaHapus = milikSaya || (profil && profil.role === "admin");
+            const diubah = new Date(u.diubah_pada) - new Date(u.dibuat_pada) > 60000;
+            return `<li class="ul-item">
+              <span class="ul-avatar">${esc(String(u.nama).charAt(0).toUpperCase())}</span>
+              <div class="ul-isi">
+                <div class="ul-atas"><b>${esc(u.nama)}${milikSaya ? ' <span class="ul-saya">Anda</span>' : ""}</b>
+                  <span class="ul-bintang">${bintangHtml(u.bintang)}</span></div>
+                <small>${Ulasan.tanggal(u.dibuat_pada)}${diubah ? " · diubah" : ""}</small>
+                ${u.komentar ? `<p>${esc(u.komentar)}</p>` : ""}
+                ${bisaHapus && !milikSaya ? `<button type="button" class="ul-hapus" data-hapus="${u.id}">Hapus ulasan</button>` : ""}
+              </div></li>`;
+          })
+          .join("")}</ul>
+        ${daftar.length > BATAS && !semua ? `<button type="button" class="ul-lagi" id="ulLagi">Tampilkan semua ${daftar.length} ulasan</button>` : ""}`
+      : "";
+
+    // Isi form dengan ulasan milik sendiri bila ada (untuk diperbarui)
+    const saya = profil && daftar.find((u) => u.user_id === profil.id);
+    $("#ulJudul").textContent = saya ? "Ulasan Anda (bisa diperbarui)" : "Beri rating untuk kos ini";
+    $("#ulKirim").textContent = saya ? "Perbarui ulasan" : "Kirim ulasan";
+    $("#ulHapusSaya").hidden = !saya;
+  }
+
+  async function muatUlang(isiForm) {
+    daftar = await Ulasan.daftar(k.id);
+    const saya = profil && daftar.find((u) => u.user_id === profil.id);
+    if (isiForm) {
+      setPilih(saya ? saya.bintang : 0);
+      $("#ulKomentar").value = saya ? saya.komentar : "";
+      $("#ulHitung").textContent = `${$("#ulKomentar").value.length} / 500`;
+    }
+    gambar();
+  }
+
+  // Pilih bintang
+  $("#ulForm").addEventListener("click", (e) => {
+    const b = e.target.closest(".ul-star");
+    if (b) setPilih(+b.dataset.bintang); // pengguna belum login sudah dialihkan oleh penjaga di auth.js
+  });
+  $("#ulKomentar").addEventListener("input", (e) => {
+    $("#ulHitung").textContent = `${e.target.value.length} / 500`;
+  });
+
+  // Kirim ulasan
+  $("#ulForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!profil) return keHalamanMasuk(); // cadangan bila penjaga klik terlewat (mis. tombol Enter)
+    if (!pilih) return pesan("Pilih jumlah bintang terlebih dahulu.");
+    const tombol = $("#ulKirim");
+    tombol.disabled = true;
+    pesan("");
+    try {
+      await Ulasan.kirim(k.id, pilih, $("#ulKomentar").value);
+      await muatUlang(false);
+      pesan("Ulasan Anda tersimpan. Terima kasih!", "ok");
+    } catch (err) {
+      pesan((err && err.message) || "Gagal menyimpan ulasan. Coba lagi.");
+    } finally {
+      tombol.disabled = false;
+    }
+  });
+
+  // Hapus ulasan sendiri
+  $("#ulHapusSaya").addEventListener("click", async () => {
+    const saya = daftar.find((u) => profil && u.user_id === profil.id);
+    if (!saya || !confirm("Hapus ulasan Anda untuk kos ini?")) return;
+    try {
+      await Ulasan.hapus(saya.id);
+      await muatUlang(true);
+      pesan("Ulasan dihapus.", "ok");
+    } catch (err) {
+      pesan((err && err.message) || "Gagal menghapus ulasan.");
+    }
+  });
+
+  // Hapus ulasan orang lain (admin) dan tombol "Tampilkan semua"
+  $("#ulDaftar").addEventListener("click", async (e) => {
+    if (e.target.closest("#ulLagi")) {
+      semua = true;
+      return gambar();
+    }
+    const h = e.target.closest("[data-hapus]");
+    if (!h || !confirm("Hapus ulasan ini?")) return;
+    try {
+      await Ulasan.hapus(Number(h.dataset.hapus));
+      await muatUlang(false);
+    } catch (err) {
+      alert((err && err.message) || "Gagal menghapus ulasan.");
+    }
+  });
+
+  try {
+    await muatUlang(true);
+  } catch {
+    $("#ulRingkas").innerHTML = '<p class="muted">Ulasan belum dapat dimuat.</p>';
+  }
+}
+
 getAllKos()
   .then((data) => {
     const k = data.find((x) => x.id === id);
@@ -82,13 +234,13 @@ getAllKos()
         </div>
         <h1>${k.nama}</h1>
         <p class="addr">${icon("location_on")}<span>${k.alamat}</span></p>
-        <div class="trust"><span class="ratebadge">${icon("star")} ${k.rating} <span style="font-weight:400">/ 5.0</span></span></div>
+        <div class="trust"><span class="ratebadge" id="rateBadge">${icon("star")} ${k.rating > 0 ? `${k.rating} <span style="font-weight:400">/ 5.0</span>` : "Belum ada rating"}</span></div>
       </div>
 
       <div class="facts">
         <div class="fact"><div class="lbl">Tipe Kos</div><div class="val">${k.tipe}</div></div>
         <div class="fact"><div class="lbl">Sisa Kamar</div><div class="val" style="color:var(--p)">${k.sisaKamar} Kamar</div></div>
-        <div class="fact"><div class="lbl">Rating</div><div class="val">${k.rating} / 5.0</div></div>
+        <div class="fact"><div class="lbl">Rating</div><div class="val" id="factRating">${k.rating > 0 ? `${k.rating} / 5.0` : "Belum ada"}</div></div>
         <div class="fact"><div class="lbl">Jarak Terdekat</div><div class="val">${k.jarakTerdekat}</div></div>
       </div>
 
@@ -117,11 +269,26 @@ getAllKos()
         <div class="nearby">${nb("school", "Lokasi kos", k.jarakTerdekat)}${nb("location_city", "Tugu Pahlawan", dTugu + " km")}</div>
       </div>
 
-      <div class="card">
-        <h2>Rating Kos</h2>
-        <div class="score"><span class="num">${k.rating}</span>
-          <div class="stars">${icon("star")}${icon("star")}${icon("star")}${icon("star")}${icon("star")}</div>
-          <span class="muted" style="font-size:.75rem">Rating keseluruhan dari data kos</span></div>
+      <div class="card" id="ulasan">
+        <div class="chead"><div><h2>Rating &amp; Ulasan</h2><p class="sub">Dari pengguna RuangNyaman</p></div></div>
+        <div id="ulRingkas"></div>
+        <form class="ul-form" id="ulForm" novalidate>
+          <p class="ul-judul" id="ulJudul">Beri rating untuk kos ini</p>
+          <div class="ul-pick" role="radiogroup" aria-label="Rating bintang">
+            ${[1, 2, 3, 4, 5].map((i) => `<button type="button" class="ul-star" role="radio" aria-checked="false" aria-label="${i} bintang" data-bintang="${i}" data-butuh-login>${icon("star")}</button>`).join("")}
+          </div>
+          <textarea id="ulKomentar" rows="3" maxlength="500" placeholder="Ceritakan pengalaman Anda tentang kos ini (opsional)" data-butuh-login></textarea>
+          <div class="ul-bar">
+            <small id="ulHitung">0 / 500</small>
+            <span class="ul-aksi">
+              <button type="button" class="ul-hapus" id="ulHapusSaya" hidden>Hapus ulasan saya</button>
+              <button type="submit" class="ul-kirim" id="ulKirim" data-butuh-login>Kirim ulasan</button>
+            </span>
+          </div>
+          <p class="ul-pesan" id="ulPesan" role="alert" hidden></p>
+        </form>
+        <p class="ul-catatan" id="ulCatatan" hidden></p>
+        <div id="ulDaftar"></div>
       </div>
 
     </div>
@@ -187,6 +354,8 @@ getAllKos()
       $("#priceVal").textContent = rp(+b.dataset.p);
       $("#priceUnit").textContent = b.dataset.u;
     });
+
+    mulaiUlasan(k);
 
     // Peta lokasi
     // Di HP, peta tidak boleh "menangkap" geseran jari, kalau tidak halaman

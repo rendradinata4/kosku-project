@@ -55,11 +55,41 @@
                   <button type="button" class="pw-toggle">Lihat</button>
                 </span>
               </label>
+              <button type="button" class="auth-tab auth-lupa" data-tab="lupa">Lupa password?</button>
               <button type="submit" class="auth-submit">
                 <span data-only="pencari">Masuk</span><span data-only="pemilik">Masuk sebagai Pemilik</span>
               </button>
               <p class="auth-switch">
                 Belum punya akun? <button type="button" class="auth-tab" data-tab="daftar">Daftar</button>
+              </p>
+            </form>
+
+            <form class="auth-form" id="formLupa" hidden>
+              <label class="auth-field">Email akun
+                <input type="email" name="email" autocomplete="email" placeholder="nama@email.com" required />
+              </label>
+              <button type="submit" class="auth-submit">Kirim tautan reset</button>
+              <p class="auth-switch">
+                Ingat password Anda? <button type="button" class="auth-tab" data-tab="masuk">Masuk</button>
+              </p>
+            </form>
+
+            <form class="auth-form" id="formLupaDemo" hidden>
+              <label class="auth-field">Email akun
+                <input type="email" name="email" autocomplete="email" placeholder="nama@email.com" required />
+              </label>
+              <label class="auth-field">Nama lengkap (sesuai saat mendaftar)
+                <input type="text" name="nama" autocomplete="name" required />
+              </label>
+              <label class="auth-field">Password baru (minimal 6 karakter)
+                <input type="password" name="password" autocomplete="new-password" minlength="6" required />
+              </label>
+              <label class="auth-field">Ulangi password baru
+                <input type="password" name="ulang" autocomplete="new-password" minlength="6" required />
+              </label>
+              <button type="submit" class="auth-submit">Ganti password</button>
+              <p class="auth-switch">
+                Ingat password Anda? <button type="button" class="auth-tab" data-tab="masuk">Masuk</button>
               </p>
             </form>
 

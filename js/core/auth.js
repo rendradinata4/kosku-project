@@ -66,6 +66,33 @@ const Auth = {
     return data; // data.session kosong jika konfirmasi email aktif
   },
 
+  // Lupa password: Supabase mengirim email berisi tautan ke halaman atur-sandi.html.
+  // Alamat itu harus ada di daftar Redirect URLs Supabase (Authentication > URL Configuration).
+  async kirimResetSandi(email) {
+    const { error } = await db.auth.resetPasswordForEmail(email, {
+      redirectTo: new URL("atur-sandi.html", location.href).href,
+    });
+    if (error) throw error;
+  },
+
+  // MODE DEMO: ganti password tanpa email. Server (fungsi SQL reset_sandi_demo) mencocokkan
+  // email + nama lengkap; hasilnya true jika cocok dan password sudah diganti, false jika tidak.
+  async resetSandiDemo(email, nama, password) {
+    const { data, error } = await db.rpc("reset_sandi_demo", {
+      p_email: email,
+      p_nama: nama,
+      p_password: password,
+    });
+    if (error) throw error;
+    return data === true;
+  },
+
+  // Mengganti password akun yang sedang login (termasuk sesi dari tautan reset)
+  async ubahSandi(password) {
+    const { error } = await db.auth.updateUser({ password });
+    if (error) throw error;
+  },
+
   async signOut() {
     await db.auth.signOut();
   },
@@ -124,6 +151,7 @@ const SELECTOR_TERLINDUNGI = [
   "#favChip", // chip filter Favorit di halaman Cari
   ".btn-wa", // tombol WhatsApp besar (detail)
   ".btn-wa-mini", // tombol WhatsApp kecil (kartu)
+  "[data-butuh-login]", // bintang, kolom komentar, dan tombol kirim pada form ulasan (detail)
   'a[href*="favorit.html"]', // tautan menu Favorit
   'a[href*="fav=1"]', // tautan Favorit di footer
 ].join(",");

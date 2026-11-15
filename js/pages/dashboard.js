@@ -146,6 +146,7 @@ async function muat() {
   ringkasan();
   aturTab();
   panelHome();
+  panelRiwayat();
   $("#daftar").innerHTML = daftar.length
     ? daftar.map(kartu).join("")
     : '<p class="dash-empty">Belum ada kos. Klik <b>+ Tambah Kos</b> untuk memulai.</p>';
@@ -240,7 +241,7 @@ function panelHome() {
     const kelas = { lunas: "st-aktif", pending: "st-menunggu", kedaluwarsa: "st-draft" }[st] || "st-draft";
     const label = { lunas: "Lunas", pending: "Menunggu", kedaluwarsa: "Kedaluwarsa" }[st] || st;
     return `<tr><td><b>${esc(t.nama_kos)}</b></td><td>${Pembayaran.tanggal(t.dibayar_pada || t.dibuat_pada)}</td><td>${t.bulan} bln</td>
-      <td><span class="dash-badge ${kelas}">${label}</span></td><td><b>${rp(t.nominal)}</b></td></tr>`;
+      <td><span class="dash-badge ${kelas}">${label}</span></td><td><b>${rp(t.nominal)}</b></td><td>${tombolStruk(t)}</td></tr>`;
   }).join("");
 
   // 5) Okupansi kamar pada kos yang sudah tayang + ketersediaan per kos
@@ -290,9 +291,9 @@ function panelHome() {
 
     <div class="hm-grid hm-g2">
       <div class="hm-kartu">
-        ${kepalaKartu("Riwayat pembayaran", "Lima transaksi terakhir")}
+        ${kepalaKartu("Riwayat pembayaran", "Lima transaksi terakhir", "riwayat")}
         ${transaksiSaya.length
-          ? `<div class="hm-tabel-scroll"><table class="hm-tabel"><thead><tr><th>Kos</th><th>Tanggal</th><th>Paket</th><th>Status</th><th>Nominal</th></tr></thead><tbody>${riwayat}</tbody></table></div>`
+          ? `<div class="hm-tabel-scroll"><table class="hm-tabel"><thead><tr><th>Kos</th><th>Tanggal</th><th>Paket</th><th>Status</th><th>Nominal</th><th>Struk</th></tr></thead><tbody>${riwayat}</tbody></table></div>`
           : '<p class="hm-kosong">Belum ada pembayaran.</p>'}
       </div>
       <div class="hm-kartu">
@@ -326,15 +327,65 @@ function panelHome() {
 // Menyesuaikan judul, kartu statistik, dan panel sesuai tab yang dibuka
 function aturTab() {
   document.querySelectorAll(".own-tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
-  const home = tab === "home";
-  $("#judulHalaman").textContent = home ? "Selamat datang, " + (profil.nama || "Pemilik") : "Kos Saya";
-  $("#ringkasan").textContent = home
-    ? "Pantau masa tayang, pembayaran, dan kondisi kos Anda."
-    : daftar.length ? "Kelola semua kos Anda di sini." : "Anda belum memasang kos.";
-  $("#barStat").hidden = home;
-  $("#panelHome").hidden = !home;
-  $("#kotakKos").hidden = home;
+  $("#judulHalaman").textContent = {
+    home: "Selamat datang, " + (profil.nama || "Pemilik"),
+    kos: "Kos Saya",
+    riwayat: "Riwayat Pembayaran",
+  }[tab];
+  $("#ringkasan").textContent = {
+    home: "Pantau masa tayang, pembayaran, dan kondisi kos Anda.",
+    kos: daftar.length ? "Kelola semua kos Anda di sini." : "Anda belum memasang kos.",
+    riwayat: "Semua pembayaran biaya publikasi kos Anda, lengkap dengan struknya.",
+  }[tab];
+  $("#barStat").hidden = tab !== "kos";
+  $("#panelHome").hidden = tab !== "home";
+  $("#panelRiwayat").hidden = tab !== "riwayat";
+  $("#kotakKos").hidden = tab !== "kos";
 }
+
+// ---------- Riwayat pembayaran & struk ----------
+const statusTrx = (t) => (t.status === "pending" && new Date(t.kedaluwarsa_pada) < new Date() ? "kedaluwarsa" : t.status);
+const BADGE_TRX = { lunas: ["st-aktif", "Lunas"], pending: ["st-menunggu", "Menunggu"], kedaluwarsa: ["st-draft", "Kedaluwarsa"] };
+const tombolStruk = (t) =>
+  t.status === "lunas"
+    ? `<button type="button" class="dash-btn ghost" data-aksi="struk" data-id="${esc(t.kode)}">Lihat struk</button>`
+    : '<span class="wa-tidak">-</span>';
+
+function panelRiwayat() {
+  const lunas = transaksiSaya.filter((t) => t.status === "lunas");
+  const total = lunas.reduce((s, t) => s + t.nominal, 0);
+  const baris = transaksiSaya.map((t) => {
+    const [kelas, label] = BADGE_TRX[statusTrx(t)] || ["st-draft", t.status];
+    return `<tr><td>${Pembayaran.tanggal(t.dibayar_pada || t.dibuat_pada)}</td><td><b>${esc(t.nama_kos)}</b><small class="keu-detail">${esc(t.kode)}</small></td>
+      <td>${t.bulan} bulan</td><td><b>${rp(t.nominal)}</b></td><td><span class="dash-badge ${kelas}">${label}</span></td><td>${tombolStruk(t)}</td></tr>`;
+  }).join("");
+  $("#panelRiwayat").innerHTML = `<div class="hm-grid hm-g3">
+      <div class="hm-kartu hm-hero"><div class="hm-kepala"><div><h2>Total dibayar</h2><p>Biaya publikasi lunas</p></div></div><p class="hm-besar" style="margin-bottom:0">${rp(total)}</p></div>
+      <div class="hm-kartu hm-mini"><p class="hm-lbl">Pembayaran lunas</p><p class="hm-nilai"><span>${lunas.length}</span></p></div>
+      <div class="hm-kartu hm-mini"><p class="hm-lbl">Total transaksi</p><p class="hm-nilai"><span>${transaksiSaya.length}</span></p></div>
+    </div>
+    <div class="hm-kartu">
+      ${transaksiSaya.length
+        ? `<div class="hm-tabel-scroll"><table class="hm-tabel"><thead><tr><th>Tanggal</th><th>Kos</th><th>Paket</th><th>Nominal</th><th>Status</th><th>Struk</th></tr></thead><tbody>${baris}</tbody></table></div>`
+        : '<p class="hm-kosong">Belum ada pembayaran. Setelah Anda membayar biaya publikasi, struknya muncul di sini.</p>'}
+    </div>`;
+}
+
+// Dialog struk: tampilkan struk sebuah transaksi lunas, bisa diunduh sebagai gambar
+let strukAktif = null;
+function bukaStruk(kodeTrx) {
+  const t = transaksiSaya.find((x) => x.kode === kodeTrx && x.status === "lunas");
+  if (!t) return;
+  strukAktif = t;
+  $("#strukIsi").innerHTML = Struk.html(t);
+  $("#dlgStruk").showModal();
+}
+$("#btnTutupStruk").addEventListener("click", () => $("#dlgStruk").close());
+$("#btnUnduhStruk").addEventListener("click", () => strukAktif && Struk.unduh(strukAktif));
+$("#panelRiwayat").addEventListener("click", (e) => {
+  const b = e.target.closest('[data-aksi="struk"]');
+  if (b) bukaStruk(b.dataset.id);
+});
 
 async function jalankan(aksi, id) {
   const k = daftar.find((x) => String(x.id) === String(id));
@@ -390,6 +441,7 @@ let bayarKos = null; // kos yang sedang dibayar
 let paketDipilih = 3; // paket awal: 3 bulan
 let kodeAktif = null; // kode transaksi yang sedang dipantau
 let pantau; // interval pemantau status
+let strukBaru = null; // kode transaksi yang baru lunas (untuk tombol "Lihat struk")
 let hitung; // interval hitung mundur
 
 const dlgBayar = $("#dlgBayar");
@@ -468,11 +520,10 @@ function mulaiPantau(t) {
       if (!r || r.status !== "lunas" || kodeAktif !== t.kode) return;
       hentikanPantau();
       $("#bayarOkInfo").textContent = `Kos "${bayarKos.nama}" tayang sampai ${Pembayaran.tanggal(r.aktif_sampai)}.`;
+      await muat(); // muat ulang data agar status kos dan riwayat langsung terbarui
+      strukBaru = t.kode;
+      $("#btnStrukBaru").hidden = !transaksiSaya.some((x) => x.kode === t.kode && x.status === "lunas");
       tampilBayar("bayarOk");
-      setTimeout(async () => {
-        if (dlgBayar.open) dlgBayar.close();
-        await muat();
-      }, 2200);
     } catch {
       /* gangguan sesaat: coba lagi pada putaran berikutnya */
     }
@@ -481,6 +532,11 @@ function mulaiPantau(t) {
 
 $("#btnBatalBayar").addEventListener("click", tutupBayar);
 $("#btnTutupQr").addEventListener("click", tutupBayar);
+$("#btnSelesaiBayar").addEventListener("click", tutupBayar);
+$("#btnStrukBaru").addEventListener("click", () => {
+  tutupBayar();
+  if (strukBaru) bukaStruk(strukBaru);
+});
 dlgBayar.addEventListener("close", hentikanPantau); // juga saat ditutup dengan tombol Esc
 
 $("#daftar").addEventListener("click", (e) => {
@@ -492,6 +548,7 @@ $("#panelHome").addEventListener("click", (e) => {
   const b = e.target.closest("[data-aksi]");
   if (!b) return;
   if (b.dataset.aksi === "ke-tab") { tab = b.dataset.id; notif(""); aturTab(); return; }
+  if (b.dataset.aksi === "struk") return bukaStruk(b.dataset.id);
   jalankan(b.dataset.aksi, b.dataset.id);
 });
 document.querySelectorAll(".own-tab").forEach((b) => b.addEventListener("click", () => { tab = b.dataset.tab; notif(""); aturTab(); }));

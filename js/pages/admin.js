@@ -78,8 +78,7 @@ function kartu(k, buka) {
     </div>
     ${detailKos(k, buka)}
     <div class="dash-actions">
-      <span class="adm-rating"><label>Rating <input type="number" min="0" max="5" step="0.1" value="${Number(k.rating)}" data-rating-input="${k.id}"></label>
-        <button type="button" class="dash-btn ghost" data-aksi="rating" data-id="${k.id}">Simpan</button></span>
+      <span class="dash-meta">${Number(k.rating) > 0 ? `Rating ${Number(k.rating)} / 5.0 (dari ulasan pengguna)` : "Belum ada rating dari pengguna"}</span>
       ${aksi.join("")}
     </div>
   </article>`;
@@ -599,11 +598,6 @@ async function jalankan(aksi, id, elemen) {
       if (!confirm(`Hapus kos "${k.nama}" beserta semua kamar dan fotonya? Tindakan ini tidak bisa dibatalkan.`)) return;
       await Admin.hapusKos(id);
       notif("Kos dihapus.");
-    } else if (aksi === "rating") {
-      const v = Number(document.querySelector(`[data-rating-input="${id}"]`).value);
-      if (!Number.isFinite(v) || v < 0 || v > 5) return notif("Rating harus antara 0 dan 5.", "error");
-      await Admin.aturRating(id, v);
-      notif("Rating disimpan.");
     } else if (aksi === "demo-atur") {
       const k = kos.find((x) => String(x.id) === String(id));
       const hari = Number(elemen.dataset.hari);

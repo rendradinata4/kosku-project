@@ -4,7 +4,7 @@ const card = (k) => `<article class="card" data-id="${k.id}">
   <div class="thumb"><img src="${k.gambarUtama}" alt="${k.nama}" loading="lazy">
     <span class="gender g-${k.tipe}">${icon(GI[k.tipe])} ${k.tipe}</span>
     <button class="heart ${Fav.has(k.id) ? "on" : ""}" aria-label="Simpan ke favorit">${icon("favorite")}</button>
-    <span class="rating">${icon("star")} ${k.rating}</span></div>
+    <span class="rating">${icon("star")} ${ratingTeks(k)}</span></div>
   <div class="cbody">
     <div><div class="dist">${icon("distance")} ${k.jarakTerdekat}</div>
       <a class="ctitle" href="detail.html?id=${k.id}">${k.nama}</a><p class="loc">${area(k)}, Surabaya</p></div>
@@ -35,13 +35,15 @@ $("#grid").addEventListener("click", (e) => {
 
 getAllKos()
   .then((data) => {
-    const avg = data.reduce((s, k) => s + k.rating, 0) / data.length;
+    // Rata-rata hanya dari kos yang sudah punya ulasan (rating 0 = belum dinilai)
+    const dinilai = data.filter((k) => k.rating > 0);
+    const avg = dinilai.length ? dinilai.reduce((s, k) => s + k.rating, 0) / dinilai.length : 0;
     const rooms = data.reduce((s, k) => s + k.sisaKamar, 0);
     const min = Math.min(...data.map((k) => k.hargaBulanan));
     $("#metrics").innerHTML =
       metric("", "apartment", data.length + " Kos", "Terdata di Surabaya") +
       metric("b", "bed", rooms + " Kamar", "Masih Tersedia") +
-      metric("c", "reviews", avg.toFixed(1) + " / 5.0", "Rating Rata-rata") +
+      metric("c", "reviews", dinilai.length ? avg.toFixed(1) + " / 5.0" : "Belum ada", "Rating Rata-rata") +
       metric("d", "payments", rp(min), "Harga Mulai per Bulan");
 
     $("#grid").innerHTML = [...data]

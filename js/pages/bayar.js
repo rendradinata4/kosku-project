@@ -17,10 +17,29 @@ function hasil(jenis, ikon, judul, teks) {
     <h1>${judul}</h1><p>${teks}</p></div>`;
 }
 
+// Struk: diambil dari database (hanya ada jika transaksi lunas), lalu ditampilkan di bawah hasil
+// beserta tombol untuk mengunduhnya sebagai gambar
+async function tampilStruk() {
+  try {
+    const { data } = await db.rpc("struk_pembayaran", { p_kode: kode });
+    if (!data) return;
+    $("#isi").insertAdjacentHTML(
+      "beforeend",
+      `<div style="margin-top:18px">${Struk.html(data)}
+        <div class="struk-aksi"><button type="button" class="bayar-btn" id="btnUnduh">Unduh struk</button></div></div>`,
+    );
+    $("#btnUnduh").addEventListener("click", () => Struk.unduh(data));
+  } catch {
+    /* struk tidak wajib: halaman tetap berfungsi tanpanya */
+  }
+}
+
 function tampilTagihan() {
   const lewat = new Date(info.kedaluwarsa_pada) - Date.now();
-  if (info.status === "lunas")
-    return hasil("ok", "check_circle", "Sudah dibayar", "Transaksi ini sudah lunas. Anda bisa menutup halaman ini.");
+  if (info.status === "lunas") {
+    hasil("ok", "check_circle", "Sudah dibayar", "Transaksi ini sudah lunas. Anda bisa menutup halaman ini.");
+    return tampilStruk();
+  }
   if (info.status === "kedaluwarsa" || lewat <= 0)
     return hasil("gagal", "schedule", "QR sudah kedaluwarsa", "Kembali ke dashboard pemilik dan buat QR pembayaran yang baru.");
 
@@ -64,7 +83,8 @@ async function bayar() {
     err.textContent = (error && error.message) || "Pembayaran gagal. Coba lagi.";
     return;
   }
-  hasil("ok", "check_circle", "Pembayaran berhasil", `${rp(info.nominal)} untuk ${esc(info.nama_kos)}. Kos akan tayang di RuangNyaman. Anda bisa menutup halaman ini.`);
+  hasil("ok", "check_circle", "Pembayaran berhasil", `${rp(info.nominal)} untuk ${esc(info.nama_kos)}. Kos akan tayang di RuangNyaman. Simpan struk di bawah sebagai bukti pembayaran.`);
+  tampilStruk();
 }
 
 (async function init() {

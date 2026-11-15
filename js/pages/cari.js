@@ -36,7 +36,7 @@ function card(k) {
       <div class="card-body">
         <div>
           <div class="card-rating-stock-row">
-            <span class="rating-wrap">${icon("star")}<span class="rating-num">${k.rating}</span></span>
+            <span class="rating-wrap">${icon("star")}<span class="rating-num">${ratingTeks(k)}</span></span>
             <span class="${low ? "stock-badge-red" : "stock-badge-gray"}">Sisa ${k.sisaKamar} Kamar</span>
           </div>
           <h3 class="card-title">${k.nama}</h3>
@@ -63,7 +63,7 @@ function card(k) {
 
 function popupHtml(k) {
   return `<div class="popup-thumb-wrap"><img class="popup-img" src="${k.gambarUtama}" alt="${k.nama}">
-    <span class="popup-badge-bottom">${k.tipe} · ${icon("star")} ${k.rating}</span></div>
+    <span class="popup-badge-bottom">${k.tipe} · ${icon("star")} ${ratingTeks(k)}</span></div>
     <h4 class="popup-title">${k.nama}</h4><p class="popup-subtitle">${k.jarakTerdekat}</p>
     <div class="popup-footer"><span class="popup-price">${rp(k.hargaBulanan)}</span>
     <a class="popup-link-btn" href="detail.html?id=${k.id}">Detail ${icon("arrow_forward")}</a></div>`;

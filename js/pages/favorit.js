@@ -43,7 +43,7 @@ function card(k) {
     <div class="thumb"><img src="${k.gambarUtama}" alt="${k.nama}" loading="lazy">
       <div class="corner">
         <span class="typebadge t-${k.tipe}">${icon(GENDER_ICON[k.tipe])} ${k.tipe}</span>
-        <span class="ratebadge">${icon("star")} ${k.rating}</span>
+        <span class="ratebadge">${icon("star")} ${ratingTeks(k)}</span>
       </div>
       <button class="rmfav" data-id="${k.id}" data-name="${k.nama}" title="Hapus dari favorit" aria-label="Hapus dari favorit">${icon("favorite")}</button>
       <span class="roompill">${low ? "Sisa" : "Tersedia"} ${k.sisaKamar} Kamar</span>

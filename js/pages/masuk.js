@@ -8,7 +8,10 @@ const nextValid = /^[\w-]+\.html(\?[\w=&%.-]*)?$/.test(nextParam);
 // Satu halaman untuk dua peran: "pencari" (awal) atau "pemilik". Bisa dibuka langsung
 // sebagai pemilik lewat masuk.html?peran=pemilik
 let peran = params.get("peran") === "pemilik" ? "pemilik" : "pencari";
-let tab = "masuk"; // "masuk" atau "daftar"
+// true  = lupa password TANPA email (mode demo presentasi; butuh database/06_reset_sandi_demo.sql)
+// false = lupa password lewat tautan email (butuh SMTP sendiri di Supabase)
+const RESET_TANPA_EMAIL = true;
+let tab = "masuk"; // "masuk", "daftar", atau "lupa" (lupa password)
 
 // Tujuan setelah login: "next" bila ada, jika tidak sesuai peran akun
 function tujuan(role) {
@@ -36,6 +39,12 @@ const JUDUL = {
       "Daftar sebagai pemilik kos",
       "Buat akun pemilik untuk mulai memasang kos Anda.",
     ],
+    lupa: [
+      "Lupa password?",
+      RESET_TANPA_EMAIL
+        ? "Masukkan email dan nama lengkap akun pemilik Anda, lalu buat password baru."
+        : "Masukkan email akun pemilik Anda. Kami kirim tautan untuk membuat password baru.",
+    ],
   },
   pencari: {
     masuk: [
@@ -46,6 +55,12 @@ const JUDUL = {
       "Buat akun baru",
       "Daftar gratis untuk mulai menyimpan kos favorit Anda.",
     ],
+    lupa: [
+      "Lupa password?",
+      RESET_TANPA_EMAIL
+        ? "Masukkan email dan nama lengkap akun Anda, lalu buat password baru."
+        : "Masukkan email akun Anda. Kami kirim tautan untuk membuat password baru.",
+    ],
   },
 };
 
@@ -55,6 +70,8 @@ function setTab(nama) {
   $("#authSub").textContent = JUDUL[peran][nama][1];
   $("#formMasuk").hidden = nama !== "masuk";
   $("#formDaftar").hidden = nama !== "daftar";
+  $("#formLupa").hidden = nama !== "lupa" || RESET_TANPA_EMAIL;
+  $("#formLupaDemo").hidden = nama !== "lupa" || !RESET_TANPA_EMAIL;
   pesan("");
 }
 
@@ -90,9 +107,12 @@ function terjemah(err) {
     return "Email belum dikonfirmasi. Cek kotak masuk email Anda.";
   if (m.includes("already registered"))
     return "Email ini sudah terdaftar. Silakan masuk.";
-  if (m.includes("at least 6")) return "Password minimal 6 karakter.";
+  if (m.includes("tidak cocok")) return err.message;
+  if (m.includes("at least 6") || m.includes("minimal 6")) return "Password minimal 6 karakter.";
   if (m.includes("not authorized"))
     return "Email ini belum diizinkan oleh layanan email bawaan Supabase (mode pengembangan). Gunakan email anggota tim Supabase, atau atur SMTP kustom.";
+  if (m.includes("only request this after"))
+    return "Tunggu sekitar 1 menit sebelum meminta tautan lagi.";
   if (m.includes("rate limit"))
     return "Terlalu banyak percobaan. Coba lagi beberapa saat lagi.";
   return "Terjadi kesalahan: " + ((err && err.message) || "coba lagi.");
@@ -142,6 +162,40 @@ $("#formMasuk").addEventListener("submit", (e) => {
   });
 });
 
+// Lupa password: kirim tautan reset ke email. Pesannya sengaja sama untuk email terdaftar maupun
+// tidak, agar orang lain tidak bisa menebak email siapa saja yang punya akun.
+$("#formLupa").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const f = e.currentTarget;
+  kirim(f, async () => {
+    await Auth.kirimResetSandi(f.elements.email.value.trim());
+    pesan(
+      "Jika email itu terdaftar, tautan untuk membuat password baru sudah dikirim. Cek kotak masuk dan folder spam.",
+      "ok",
+    );
+  });
+});
+
+// Lupa password mode demo: ganti password langsung, tanpa email
+$("#formLupaDemo").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const f = e.currentTarget;
+  if (f.elements.password.value !== f.elements.ulang.value) {
+    pesan("Kedua password baru tidak sama.");
+    return;
+  }
+  kirim(f, async () => {
+    const email = f.elements.email.value.trim();
+    const ok = await Auth.resetSandiDemo(email, f.elements.nama.value.trim(), f.elements.password.value);
+    if (!ok) throw new Error("Email atau nama lengkap tidak cocok dengan akun mana pun.");
+    f.reset();
+    setTab("masuk");
+    $("#formMasuk").elements.email.value = email;
+    $("#formMasuk").elements.password.focus();
+    pesan("Password berhasil diubah. Silakan masuk dengan password baru.", "ok");
+  });
+});
+
 $("#formDaftar").addEventListener("submit", (e) => {
   e.preventDefault();
   const f = e.currentTarget;
@@ -175,6 +229,9 @@ document.querySelectorAll(".role-btn").forEach((b) =>
   b.addEventListener("click", () => setPeran(b.dataset.peran)),
 );
 setPeran(peran, false);
+// Dibuka dari tautan lain: ?lupa=1 langsung ke form lupa password; ?reset=1 setelah password diganti
+if (params.get("lupa")) setTab("lupa");
+if (params.get("reset")) pesan("Password berhasil diubah. Silakan masuk dengan password baru.", "ok");
 requestAnimationFrame(() => $("#authCard").classList.add("ready")); // nyalakan transisi setelah tampilan awal
 
 Auth.profile().then((p) => {

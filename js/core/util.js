@@ -4,6 +4,8 @@ const area = (k) =>
     .split(",")[0]
     .replace(/^Jl\.\s*/, "")
     .replace(/\s+(No\.|Gang).*/, "");
+// Rating untuk tampilan ringkas: angka bila sudah ada ulasan, "Baru" bila belum (rating 0)
+const ratingTeks = (k) => (k.rating > 0 ? k.rating : "Baru");
 const stars = (r) => "★".repeat(Math.round(r));
 const km = (a, b) => {
   const r = (x) => (x * Math.PI) / 180;

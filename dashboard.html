@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/auth.css" />
     <link rel="stylesheet" href="css/dashboard.css" />
+    <link rel="stylesheet" href="css/struk.css" />
     <link rel="stylesheet" href="css/transitions.css" />
   </head>
   <body>
@@ -29,6 +30,7 @@
         <nav class="dsh-nav">
           <button type="button" class="dsh-link own-tab active" data-tab="home"><span class="material-symbols-outlined">dashboard</span>Home</button>
           <button type="button" class="dsh-link own-tab" data-tab="kos"><span class="material-symbols-outlined">apartment</span>Kos Saya <span class="adm-count" id="cPerlu" hidden>0</span></button>
+          <button type="button" class="dsh-link own-tab" data-tab="riwayat"><span class="material-symbols-outlined">receipt_long</span>Riwayat Pembayaran</button>
           <a class="dsh-link" href="form-kos.html"><span class="material-symbols-outlined">add_home</span>Tambah Kos</a>
         </nav>
         <p class="dsh-label">Situs</p>
@@ -74,6 +76,7 @@
 
           <p class="dash-notif" id="notif" role="status" hidden></p>
           <div id="panelHome"><div class="sk-table" aria-hidden="true"><span class="sk"></span><span class="sk"></span><span class="sk"></span><span class="sk"></span><span class="sk"></span></div></div>
+          <div id="panelRiwayat" hidden></div>
           <section class="dsh-panel" id="kotakKos" hidden>
             <h2 class="dsh-panel-title">Kos Saya</h2>
             <div class="dash-list" id="daftar"><div class="sk-item"><div class="sk sk-thumb"></div><div><span class="sk sk-line lg" style="width: 45%"></span><span class="sk sk-line" style="width: 30%"></span><span class="sk sk-line" style="width: 60%"></span></div></div><div class="sk-item"><div class="sk sk-thumb"></div><div><span class="sk sk-line lg" style="width: 45%"></span><span class="sk sk-line" style="width: 30%"></span><span class="sk sk-line" style="width: 60%"></span></div></div></div>
@@ -108,8 +111,21 @@
           <h3>Pembayaran berhasil</h3>
           <p id="bayarOkInfo"></p>
         </div>
+        <div class="f-actions" style="margin-top: 14px">
+          <button type="button" class="dash-btn ghost" id="btnStrukBaru">Lihat struk</button>
+          <button type="button" class="dash-btn" id="btnSelesaiBayar">Selesai</button>
+        </div>
       </div>
       <p class="dash-notif error" id="errBayar" hidden></p>
+    </dialog>
+
+    <!-- Dialog struk pembayaran -->
+    <dialog class="adm-dialog struk-dlg" id="dlgStruk">
+      <div id="strukIsi"></div>
+      <div class="struk-aksi">
+        <button type="button" class="dash-btn ghost" id="btnTutupStruk">Tutup</button>
+        <button type="button" class="dash-btn" id="btnUnduhStruk">Unduh struk (PNG)</button>
+      </div>
     </dialog>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
@@ -119,6 +135,7 @@
     <script src="js/core/owner.js"></script>
     <script src="js/core/pembayaran.js"></script>
     <script src="js/core/grafik.js"></script>
+    <script src="js/core/struk.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="js/pages/dashboard.js"></script>
   </body>

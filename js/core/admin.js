@@ -43,9 +43,6 @@ const Admin = {
   async tolak(id, alasan) {
     cek(await db.rpc("tolak_kos", { p_kos_id: id, p_alasan: alasan }));
   },
-  async aturRating(id, rating) {
-    cek(await db.rpc("atur_rating", { p_kos_id: id, p_rating: rating }));
-  },
   async hapusKos(id) {
     return Owner.hapus(id); // juga membersihkan file foto di Storage
   },
