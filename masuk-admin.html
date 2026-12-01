@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Masuk Admin – RuangNyaman</title>
+    <link rel="icon" type="image/png" href="img/favicon.png" />
+    <link rel="icon" href="favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="img/apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#00a86b" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+    />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/auth.css" />
+    <link rel="stylesheet" href="css/transitions.css" />
+    <style>
+      /* Kartu tunggal sederhana untuk login admin (tanpa ilustrasi dan tanpa tab daftar) */
+      .adm-login {
+        width: 100%;
+        max-width: 420px;
+        padding: 32px 28px 24px;
+        background: #fff;
+        border-radius: 24px;
+        border: 1px solid #0000000d;
+        box-shadow: 0 12px 40px #00432a1f;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+      }
+      .adm-login .auth-form {
+        width: 100%;
+      }
+      .adm-login .auth-msg {
+        width: 100%;
+      }
+    </style>
+  </head>
+  <body class="auth-body">
+    <main class="auth-main">
+      <div class="adm-login">
+        <a class="auth-brand" href="index.html"
+          ><img src="img/logo.png" alt="" width="34" height="34" /><b>Ruang<span>Nyaman</span></b></a
+        >
+        <span class="auth-role" style="margin-top: 14px">
+          <span><span class="material-symbols-outlined">admin_panel_settings</span>Khusus admin</span>
+        </span>
+        <h1 class="auth-title">Masuk Admin</h1>
+        <p class="auth-sub">Kelola pengajuan kos, fasilitas, dan transaksi.</p>
+
+        <p class="auth-msg" id="msg" role="alert" hidden></p>
+
+        <form class="auth-form" id="formAdmin">
+          <label class="auth-field">Email
+            <input type="email" name="email" autocomplete="email" placeholder="admin@email.com" required />
+          </label>
+          <label class="auth-field">Password
+            <span class="pw-wrap">
+              <input type="password" name="password" autocomplete="current-password" placeholder="Password admin" required />
+              <button type="button" class="pw-toggle">Lihat</button>
+            </span>
+          </label>
+          <button type="submit" class="auth-submit">Masuk sebagai Admin</button>
+        </form>
+
+        <a class="auth-back" href="index.html">← Kembali ke beranda</a>
+      </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
+    <script src="js/core/supabase.js"></script>
+    <script src="js/core/auth.js"></script>
+    <script src="js/pages/masuk-admin.js"></script>
+  </body>
+</html>

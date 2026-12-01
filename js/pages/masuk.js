@@ -100,6 +100,7 @@ function terjemah(err) {
   const m = ((err && err.message) || "").toLowerCase();
   if (m.includes("salah-tab-pencari"))
     return "Akun ini terdaftar sebagai pencari kos. Pilih tab Pencari Kos di atas untuk masuk.";
+  if (m.includes("salah-tab-admin")) return "Email atau password salah.";
   if (m.includes("salah-tab-pemilik"))
     return "Akun ini terdaftar sebagai pemilik kos. Pilih tab Pemilik Kos di atas untuk masuk.";
   if (m.includes("invalid login")) return "Email atau password salah.";
@@ -153,8 +154,8 @@ $("#formMasuk").addEventListener("submit", (e) => {
     await Auth.signIn(f.elements.email.value.trim(), f.elements.password.value);
     const p = await Auth.profile();
     // Tiap tab hanya untuk perannya: akun pencari tidak bisa masuk lewat tab Pemilik, dan
-    // sebaliknya. Admin tidak punya tab sendiri, jadi boleh masuk lewat tab mana pun.
-    if (p && p.role !== "admin" && p.role !== peran) {
+    // sebaliknya. Admin punya halaman sendiri (masuk-admin.html), jadi di sini ditolak.
+    if (p && p.role !== peran) {
       await Auth.signOut();
       throw new Error("salah-tab-" + p.role);
     }

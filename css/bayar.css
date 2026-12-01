@@ -24,7 +24,9 @@
   letter-spacing: -0.02em;
 }
 .bayar-top img {
-  border-radius: 8px;
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
 }
 .bayar-top span {
   color: var(--p);

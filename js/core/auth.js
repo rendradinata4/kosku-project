@@ -106,7 +106,9 @@ const Auth = {
       const kembali = halamanSaatIni();
       // Halaman khusus pemilik membuka halaman masuk langsung di mode pemilik
       const modePemilik = roles.includes("pemilik") && !roles.includes("pencari") ? "peran=pemilik&" : "";
-      location.href = "masuk.html?" + modePemilik + "next=" + encodeURIComponent(kembali);
+      // Halaman khusus admin memakai halaman masuk admin sendiri
+      const halamanMasuk = roles.length === 1 && roles[0] === "admin" ? "masuk-admin.html?" : "masuk.html?" + modePemilik;
+      location.href = halamanMasuk + "next=" + encodeURIComponent(kembali);
       return null;
     }
     return roles.includes(p.role) ? p : { ...p, ditolak: true };

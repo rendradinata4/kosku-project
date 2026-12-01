@@ -157,8 +157,8 @@ button {
   align-items: center;
 }
 .brand-logo {
-  width: 36px;
-  height: 36px;
+  width: 42px;
+  height: 42px;
   object-fit: contain;
   flex-shrink: 0;
   margin-right: 0.5rem;
@@ -200,8 +200,8 @@ button {
     gap: 0.4rem;
   }
   .brand-logo {
-    width: 32px;
-    height: 32px;
+    width: 36px;
+    height: 36px;
   }
 
   /* Kolom pencarian: boleh mengecil (min-width: 0) supaya tidak meluber */
