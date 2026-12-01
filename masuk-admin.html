@@ -22,64 +22,155 @@
     />
     <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/auth.css" />
+    <link rel="stylesheet" href="css/mascot.css" />
     <link rel="stylesheet" href="css/transitions.css" />
-    <style>
-      /* Kartu tunggal sederhana untuk login admin (tanpa ilustrasi dan tanpa tab daftar) */
-      .adm-login {
-        width: 100%;
-        max-width: 420px;
-        padding: 32px 28px 24px;
-        background: #fff;
-        border-radius: 24px;
-        border: 1px solid #0000000d;
-        box-shadow: 0 12px 40px #00432a1f;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 4px;
-      }
-      .adm-login .auth-form {
-        width: 100%;
-      }
-      .adm-login .auth-msg {
-        width: 100%;
-      }
-    </style>
   </head>
   <body class="auth-body">
     <main class="auth-main">
-      <div class="adm-login">
+      <div class="auth-card">
+      <aside class="auth-art">
+        <div class="auth-mascot">
+          <div id="mascotStage" class="mascot-stage" data-state="idle">
+            <svg class="mascot-svg" viewBox="56 160 400 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Maskot kucing RuangNyaman">
+              <!-- Bayangan tipis di bawah kucing -->
+              <ellipse cx="256" cy="440" rx="160" ry="8" fill="#175E36" opacity="0.08" />
+          
+              <g class="mascot-house">
+                <!-- Cat Head & Ears -->
+                <g class="mascot-head">
+                  <g class="mascot-head-bob">
+                  <!-- Left Ear -->
+                  <g class="mascot-ear-left">
+                    <path d="M 110 278 C 106 230 112 192 132 186 C 154 180 186 204 206 226 Z"
+                          fill="#78D896" stroke="#175E36" stroke-width="12" stroke-linejoin="round" />
+                    <path d="M 127 254 C 125 228 128 206 138 203 C 150 200 169 214 183 230 Z"
+                          fill="#FFFFFF" />
+                  </g>
+          
+                  <!-- Right Ear -->
+                  <g class="mascot-ear-right">
+                    <path d="M 402 278 C 406 230 400 192 380 186 C 358 180 326 204 306 226 Z"
+                          fill="#78D896" stroke="#175E36" stroke-width="12" stroke-linejoin="round" />
+                    <path d="M 385 254 C 387 228 384 206 374 203 C 362 200 343 214 329 230 Z"
+                          fill="#FFFFFF" />
+                  </g>
+          
+                  <!-- Face White Base -->
+                  <path d="M 98 338 C 98 256 164 214 256 214 C 348 214 414 256 414 338 C 414 385 390 422 360 424 L 152 424 C 122 422 98 385 98 338 Z"
+                        fill="#FFFFFF" />
+          
+                  <!-- Subtle Left Cheek Shadow -->
+                  <path d="M 98 338 C 98 262 158 218 242 215 C 175 232 142 278 142 346 C 142 386 162 414 186 424 L 152 424 C 122 422 98 385 98 338 Z"
+                        fill="#E7EDE9" />
+          
+                  <!-- Mint Green Hood Band -->
+                  <path d="M 98 328 C 96 254 164 214 256 214 C 348 214 416 254 414 328 C 398 330 392 318 388 308 C 378 264 334 238 256 238 C 178 238 134 264 124 308 C 120 318 114 330 98 328 Z"
+                        fill="#78D896" />
+          
+                  <!-- Face Outer Stroke -->
+                  <path d="M 98 338 C 98 256 164 214 256 214 C 348 214 414 256 414 338 C 414 385 390 422 360 424 L 152 424 C 122 422 98 385 98 338 Z"
+                        fill="none" stroke="#175E36" stroke-width="12" stroke-linejoin="round" />
+          
+                  <!-- Blush (visible on password/success) -->
+                  <g class="mascot-blush" fill="#78D896">
+                    <ellipse cx="146" cy="356" rx="18" ry="10" />
+                    <ellipse cx="366" cy="356" rx="18" ry="10" />
+                  </g>
+          
+                  <!-- Eyes Group (tracks cursor / typing) -->
+                  <g class="mascot-eyes-track">
+                    <g class="mascot-eyes-open">
+                      <g class="mascot-eye">
+                        <circle cx="194" cy="316" r="34" fill="#175E36" />
+                        <circle cx="198" cy="303" r="12.5" fill="#FFFFFF" />
+                      </g>
+                      <g class="mascot-eye">
+                        <circle cx="318" cy="316" r="34" fill="#175E36" />
+                        <circle cx="314" cy="303" r="12.5" fill="#FFFFFF" />
+                      </g>
+                    </g>
+          
+                    <!-- Happy ^ ^ Eyes -->
+                    <g class="mascot-eyes-happy" fill="none" stroke="#175E36" stroke-width="10" stroke-linecap="round">
+                      <path d="M 168 322 Q 194 292 220 322" />
+                      <path d="M 292 322 Q 318 292 344 322" />
+                    </g>
+          
+                    <!-- Error > < Eyes -->
+                    <g class="mascot-eyes-error" fill="none" stroke="#175E36" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M 174 300 L 210 316 L 174 332" />
+                      <path d="M 338 300 L 302 316 L 338 332" />
+                    </g>
+                  </g>
+          
+                  <!-- Nose & Mouth -->
+                  <g class="mascot-muzzle">
+                    <path d="M 244 338 C 244 333 268 333 268 338 C 268 344 260 350 256 350 C 252 350 244 344 244 338 Z"
+                          fill="#175E36" />
+                    <path d="M 256 349 L 256 356 M 234 358 C 238 367 253 367 256 356 C 259 367 274 367 278 358"
+                          fill="none" stroke="#175E36" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+                  </g>
+                  </g>
+                </g>
+          
+                <!-- Left Paw -->
+                <g class="mascot-paw-left">
+                  <ellipse cx="114" cy="400" rx="43" ry="29" fill="#FFFFFF" />
+                  <path d="M 73 406 C 82 422 146 422 155 406 C 148 426 80 426 73 406 Z" fill="#E7EDE9" />
+                  <ellipse cx="114" cy="400" rx="43" ry="29" fill="none" stroke="#175E36" stroke-width="12" />
+                  <path d="M 99 406 L 99 426 M 129 406 L 129 426" stroke="#175E36" stroke-width="8" stroke-linecap="round" />
+                </g>
+          
+                <!-- Right Paw -->
+                <g class="mascot-paw-right">
+                  <ellipse cx="398" cy="400" rx="43" ry="29" fill="#FFFFFF" />
+                  <path d="M 357 406 C 366 422 430 422 439 406 C 432 426 364 426 357 406 Z" fill="#E7EDE9" />
+                  <ellipse cx="398" cy="400" rx="43" ry="29" fill="none" stroke="#175E36" stroke-width="12" />
+                  <path d="M 383 406 L 383 426 M 413 406 L 413 426" stroke="#175E36" stroke-width="8" stroke-linecap="round" />
+                </g>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <p class="auth-caption">Kelola pengajuan kos, fasilitas, dan transaksi.</p>
+      </aside>
+
+        <section class="auth-panel">
         <a class="auth-brand" href="index.html"
           ><img src="img/logo.png" alt="" width="34" height="34" /><b>Ruang<span>Nyaman</span></b></a
         >
-        <span class="auth-role" style="margin-top: 14px">
-          <span><span class="material-symbols-outlined">admin_panel_settings</span>Khusus admin</span>
+
+          <div class="auth-box">
+            <h1 class="auth-title">Masuk Admin</h1>
+            <p class="auth-sub">Halaman khusus admin RuangNyaman.</p>
+
+            <p class="auth-msg" id="msg" role="alert" hidden></p>
+
+            <form class="auth-form" id="formAdmin">
+              <label class="auth-field">
+          <span class="material-symbols-outlined" aria-hidden="true">mail</span>
+          <input type="email" name="email" autocomplete="email" placeholder="Email admin" aria-label="Email admin" required />
+        </label>
+              <label class="auth-field">
+          <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+          <span class="pw-wrap">
+          <input type="password" name="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required />
+          <button type="button" class="pw-toggle">Lihat</button>
         </span>
-        <h1 class="auth-title">Masuk Admin</h1>
-        <p class="auth-sub">Kelola pengajuan kos, fasilitas, dan transaksi.</p>
+        </label>
+              <button type="submit" class="auth-submit">Masuk</button>
+            </form>
+          </div>
 
-        <p class="auth-msg" id="msg" role="alert" hidden></p>
-
-        <form class="auth-form" id="formAdmin">
-          <label class="auth-field">Email
-            <input type="email" name="email" autocomplete="email" placeholder="admin@email.com" required />
-          </label>
-          <label class="auth-field">Password
-            <span class="pw-wrap">
-              <input type="password" name="password" autocomplete="current-password" placeholder="Password admin" required />
-              <button type="button" class="pw-toggle">Lihat</button>
-            </span>
-          </label>
-          <button type="submit" class="auth-submit">Masuk sebagai Admin</button>
-        </form>
-
-        <a class="auth-back" href="index.html">← Kembali ke beranda</a>
+          <a class="auth-back" href="index.html">← Kembali ke beranda</a>
+        </section>
       </div>
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
     <script src="js/core/supabase.js"></script>
     <script src="js/core/auth.js"></script>
+    <script src="js/core/mascot.js"></script>
     <script src="js/pages/masuk-admin.js"></script>
   </body>
 </html>

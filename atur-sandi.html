@@ -3,8 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Buat Password Baru – RuangNyaman</title>
-    <meta name="robots" content="noindex" />
+    <title>Atur Password – RuangNyaman</title>
     <link rel="icon" type="image/png" href="img/favicon.png" />
     <link rel="icon" href="favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="img/apple-touch-icon.png" />
@@ -22,36 +21,145 @@
     />
     <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/auth.css" />
+    <link rel="stylesheet" href="css/mascot.css" />
     <link rel="stylesheet" href="css/transitions.css" />
   </head>
   <body class="auth-body" data-peran="pencari" data-isi="pencari">
     <main class="auth-main">
       <div class="auth-card ready" id="authCard">
+      <aside class="auth-art">
+        <div class="auth-mascot">
+          <div id="mascotStage" class="mascot-stage" data-state="idle">
+            <svg class="mascot-svg" viewBox="56 160 400 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Maskot kucing RuangNyaman">
+              <!-- Bayangan tipis di bawah kucing -->
+              <ellipse cx="256" cy="440" rx="160" ry="8" fill="#175E36" opacity="0.08" />
+          
+              <g class="mascot-house">
+                <!-- Cat Head & Ears -->
+                <g class="mascot-head">
+                  <g class="mascot-head-bob">
+                  <!-- Left Ear -->
+                  <g class="mascot-ear-left">
+                    <path d="M 110 278 C 106 230 112 192 132 186 C 154 180 186 204 206 226 Z"
+                          fill="#78D896" stroke="#175E36" stroke-width="12" stroke-linejoin="round" />
+                    <path d="M 127 254 C 125 228 128 206 138 203 C 150 200 169 214 183 230 Z"
+                          fill="#FFFFFF" />
+                  </g>
+          
+                  <!-- Right Ear -->
+                  <g class="mascot-ear-right">
+                    <path d="M 402 278 C 406 230 400 192 380 186 C 358 180 326 204 306 226 Z"
+                          fill="#78D896" stroke="#175E36" stroke-width="12" stroke-linejoin="round" />
+                    <path d="M 385 254 C 387 228 384 206 374 203 C 362 200 343 214 329 230 Z"
+                          fill="#FFFFFF" />
+                  </g>
+          
+                  <!-- Face White Base -->
+                  <path d="M 98 338 C 98 256 164 214 256 214 C 348 214 414 256 414 338 C 414 385 390 422 360 424 L 152 424 C 122 422 98 385 98 338 Z"
+                        fill="#FFFFFF" />
+          
+                  <!-- Subtle Left Cheek Shadow -->
+                  <path d="M 98 338 C 98 262 158 218 242 215 C 175 232 142 278 142 346 C 142 386 162 414 186 424 L 152 424 C 122 422 98 385 98 338 Z"
+                        fill="#E7EDE9" />
+          
+                  <!-- Mint Green Hood Band -->
+                  <path d="M 98 328 C 96 254 164 214 256 214 C 348 214 416 254 414 328 C 398 330 392 318 388 308 C 378 264 334 238 256 238 C 178 238 134 264 124 308 C 120 318 114 330 98 328 Z"
+                        fill="#78D896" />
+          
+                  <!-- Face Outer Stroke -->
+                  <path d="M 98 338 C 98 256 164 214 256 214 C 348 214 414 256 414 338 C 414 385 390 422 360 424 L 152 424 C 122 422 98 385 98 338 Z"
+                        fill="none" stroke="#175E36" stroke-width="12" stroke-linejoin="round" />
+          
+                  <!-- Blush (visible on password/success) -->
+                  <g class="mascot-blush" fill="#78D896">
+                    <ellipse cx="146" cy="356" rx="18" ry="10" />
+                    <ellipse cx="366" cy="356" rx="18" ry="10" />
+                  </g>
+          
+                  <!-- Eyes Group (tracks cursor / typing) -->
+                  <g class="mascot-eyes-track">
+                    <g class="mascot-eyes-open">
+                      <g class="mascot-eye">
+                        <circle cx="194" cy="316" r="34" fill="#175E36" />
+                        <circle cx="198" cy="303" r="12.5" fill="#FFFFFF" />
+                      </g>
+                      <g class="mascot-eye">
+                        <circle cx="318" cy="316" r="34" fill="#175E36" />
+                        <circle cx="314" cy="303" r="12.5" fill="#FFFFFF" />
+                      </g>
+                    </g>
+          
+                    <!-- Happy ^ ^ Eyes -->
+                    <g class="mascot-eyes-happy" fill="none" stroke="#175E36" stroke-width="10" stroke-linecap="round">
+                      <path d="M 168 322 Q 194 292 220 322" />
+                      <path d="M 292 322 Q 318 292 344 322" />
+                    </g>
+          
+                    <!-- Error > < Eyes -->
+                    <g class="mascot-eyes-error" fill="none" stroke="#175E36" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M 174 300 L 210 316 L 174 332" />
+                      <path d="M 338 300 L 302 316 L 338 332" />
+                    </g>
+                  </g>
+          
+                  <!-- Nose & Mouth -->
+                  <g class="mascot-muzzle">
+                    <path d="M 244 338 C 244 333 268 333 268 338 C 268 344 260 350 256 350 C 252 350 244 344 244 338 Z"
+                          fill="#175E36" />
+                    <path d="M 256 349 L 256 356 M 234 358 C 238 367 253 367 256 356 C 259 367 274 367 278 358"
+                          fill="none" stroke="#175E36" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+                  </g>
+                  </g>
+                </g>
+          
+                <!-- Left Paw -->
+                <g class="mascot-paw-left">
+                  <ellipse cx="114" cy="400" rx="43" ry="29" fill="#FFFFFF" />
+                  <path d="M 73 406 C 82 422 146 422 155 406 C 148 426 80 426 73 406 Z" fill="#E7EDE9" />
+                  <ellipse cx="114" cy="400" rx="43" ry="29" fill="none" stroke="#175E36" stroke-width="12" />
+                  <path d="M 99 406 L 99 426 M 129 406 L 129 426" stroke="#175E36" stroke-width="8" stroke-linecap="round" />
+                </g>
+          
+                <!-- Right Paw -->
+                <g class="mascot-paw-right">
+                  <ellipse cx="398" cy="400" rx="43" ry="29" fill="#FFFFFF" />
+                  <path d="M 357 406 C 366 422 430 422 439 406 C 432 426 364 426 357 406 Z" fill="#E7EDE9" />
+                  <ellipse cx="398" cy="400" rx="43" ry="29" fill="none" stroke="#175E36" stroke-width="12" />
+                  <path d="M 383 406 L 383 426 M 413 406 L 413 426" stroke="#175E36" stroke-width="8" stroke-linecap="round" />
+                </g>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <p class="auth-caption">Buat password baru yang mudah Anda ingat.</p>
+      </aside>
+
         <section class="auth-panel">
-          <a class="auth-brand" href="index.html"
-            ><img src="img/logo.png" alt="" width="34" height="34" /><b>Ruang<span>Nyaman</span></b></a
-          >
+        <a class="auth-brand" href="index.html"
+          ><img src="img/logo.png" alt="" width="34" height="34" /><b>Ruang<span>Nyaman</span></b></a
+        >
 
           <div class="auth-box" id="authBox">
-            <span class="auth-role"><span class="material-symbols-outlined">lock_reset</span>Atur ulang password</span>
             <h1 class="auth-title">Buat password baru</h1>
             <p class="auth-sub" id="authSub">Masukkan password baru untuk akun Anda.</p>
 
             <p class="auth-msg" id="msg" role="alert" hidden></p>
 
             <form class="auth-form" id="formSandi" hidden>
-              <label class="auth-field">Password baru (minimal 6 karakter)
-                <span class="pw-wrap">
-                  <input type="password" name="password" autocomplete="new-password" minlength="6" required />
-                  <button type="button" class="pw-toggle">Lihat</button>
-                </span>
-              </label>
-              <label class="auth-field">Ulangi password baru
-                <span class="pw-wrap">
-                  <input type="password" name="ulang" autocomplete="new-password" minlength="6" required />
-                  <button type="button" class="pw-toggle">Lihat</button>
-                </span>
-              </label>
+              <label class="auth-field">
+          <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+          <span class="pw-wrap">
+          <input type="password" name="password" autocomplete="new-password" placeholder="Password baru (minimal 6 karakter)" aria-label="Password baru (minimal 6 karakter)" minlength="6" required />
+          <button type="button" class="pw-toggle">Lihat</button>
+        </span>
+        </label>
+              <label class="auth-field">
+          <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+          <span class="pw-wrap">
+          <input type="password" name="ulang" autocomplete="new-password" placeholder="Ulangi password baru" aria-label="Ulangi password baru" minlength="6" required />
+          <button type="button" class="pw-toggle">Lihat</button>
+        </span>
+        </label>
               <button type="submit" class="auth-submit">Simpan password baru</button>
             </form>
 
@@ -62,75 +170,13 @@
 
           <a class="auth-back" href="masuk.html">← Kembali ke halaman masuk</a>
         </section>
-
-        <aside class="auth-art">
-          <div class="scene scene-pencari">
-            <svg viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            <defs>
-              <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#3b9ee8" />
-                <stop offset="1" stop-color="#c9f0ff" />
-              </linearGradient>
-              <linearGradient id="h1" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#4fb6ee" />
-                <stop offset="1" stop-color="#8fd7f5" />
-              </linearGradient>
-              <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#8df8bd" />
-                <stop offset="1" stop-color="#00a86b" />
-              </linearGradient>
-              <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#4cc98a" />
-                <stop offset="1" stop-color="#006d43" />
-              </linearGradient>
-              <linearGradient id="path" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#f6f7a8" />
-                <stop offset="1" stop-color="#fdf88a" />
-              </linearGradient>
-            </defs>
-            <rect width="400" height="600" fill="url(#sky)" />
-            <circle cx="310" cy="150" r="34" fill="#fff8c9" opacity=".9" />
-            <g fill="#fff" opacity=".92">
-              <ellipse cx="90" cy="250" rx="46" ry="20" />
-              <ellipse cx="125" cy="235" rx="32" ry="22" />
-              <ellipse cx="300" cy="230" rx="40" ry="16" />
-              <ellipse cx="328" cy="218" rx="26" ry="16" />
-            </g>
-            <path d="M0 330 C90 250 170 260 240 320 C300 370 350 300 400 280 V600 H0Z" fill="url(#h1)" />
-            <path d="M0 400 C80 350 170 350 250 395 C320 430 360 390 400 370 V600 H0Z" fill="url(#g1)" />
-            <path d="M0 470 C110 420 230 450 400 440 V600 H0Z" fill="url(#g2)" />
-            <path d="M120 600 C150 540 330 530 250 470 C220 445 230 430 270 425 L330 428 C270 450 290 470 340 500 C390 530 400 560 400 600Z" fill="url(#path)" />
-            <!-- pohon -->
-            <rect x="62" y="372" width="9" height="44" rx="4" fill="#7a5233" />
-            <circle cx="66" cy="352" r="30" fill="#f0c93a" />
-            <circle cx="40" cy="395" r="20" fill="#4cc98a" />
-            <circle cx="92" cy="392" r="18" fill="#2fae72" />
-            <!-- rumah kos -->
-            <g transform="translate(228 318)">
-              <rect x="0" y="34" width="110" height="74" rx="6" fill="#fff" />
-              <path d="M-10 38 L55 -6 L120 38Z" fill="#006d43" />
-              <rect x="14" y="52" width="22" height="22" rx="4" fill="#8df8bd" />
-              <rect x="74" y="52" width="22" height="22" rx="4" fill="#8df8bd" />
-              <rect x="43" y="68" width="24" height="40" rx="5" fill="#00a86b" />
-              <circle cx="62" cy="90" r="2" fill="#fff" />
-              <path d="M55 20c-6-7-17 2-9 10l9 8 9-8c8-8-3-17-9-10z" fill="#8df8bd" transform="translate(0 -6) scale(.9) translate(6 4)" />
-            </g>
-            <!-- semak -->
-            <ellipse cx="205" cy="436" rx="22" ry="12" fill="#4cc98a" />
-            <ellipse cx="358" cy="430" rx="26" ry="13" fill="#2fae72" />
-          </svg>
-            <div class="auth-art-text">
-              Temukan kos yang nyaman di Surabaya
-              <small>Simpan favorit dan hubungi pemilik kos dengan mudah.</small>
-            </div>
-          </div>
-        </aside>
       </div>
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
     <script src="js/core/supabase.js"></script>
     <script src="js/core/auth.js"></script>
+    <script src="js/core/mascot.js"></script>
     <script src="js/pages/atur-sandi.js"></script>
   </body>
 </html>

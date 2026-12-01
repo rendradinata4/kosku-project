@@ -54,154 +54,122 @@
   }
 }
 
-/* ===== Halaman masuk / daftar =====
-   Kartu berukuran tetap. Panel formulir dan panel ilustrasi saling bertukar tempat (slide)
-   saat peran diganti: pencari = ilustrasi di kanan, pemilik = ilustrasi di kiri. */
+/* ===== Halaman masuk / daftar / atur password =====
+   Satu kartu putih yang sederhana: maskot di kiri, formulir di kanan.
+   Di HP maskot berpindah ke atas formulir. */
 .auth-body {
+  position: relative;
   min-height: 100vh;
-  background: linear-gradient(160deg, #e3f7ee 0%, var(--bg) 55%, #d9f5e6 100%);
-  transition: background 0.6s;
+  overflow-x: hidden;
+  background-color: #8fdcb0;
 }
-.auth-body[data-peran="pemilik"] {
-  background: linear-gradient(160deg, #dcebe3 0%, var(--bg) 55%, #cfe6da 100%);
+/* dua bidang diagonal lembut di latar */
+.auth-body::before,
+.auth-body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+.auth-body::before {
+  background: #a9e8c3;
+  clip-path: polygon(0 0, 42% 0, 10% 100%, 0 100%);
+}
+.auth-body::after {
+  background: #6fc596;
+  clip-path: polygon(100% 48%, 100% 100%, 38% 100%);
 }
 .auth-main {
+  position: relative;
+  z-index: 1;
   min-height: 100vh;
-  padding: 16px 20px;
+  /* gelembung kecil sebagai hiasan */
+  background-image:
+    radial-gradient(circle at 5% 9%, #fff 0 13px, transparent 14px),
+    radial-gradient(circle at 7.2% 5.5%, #fff 0 6px, transparent 7px),
+    radial-gradient(circle at 94% 90%, #fff 0 16px, transparent 17px),
+    radial-gradient(circle at 92% 94.5%, #fff 0 6px, transparent 7px);
+  padding: 24px 20px;
   display: flex;
   justify-content: center;
   align-items: center;
 }
 .auth-card {
-  --gap: 12px;
-  position: relative;
   width: 100%;
-  max-width: 1040px;
-  height: min(760px, calc(100vh - 32px)); /* tinggi & lebar sama untuk semua mode */
-  min-height: 600px;
-  overflow: hidden;
+  max-width: 940px;
+  min-height: 650px; /* cukup untuk form daftar, jadi tinggi kartu tidak melompat */
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   background: #fff;
-  border-radius: 32px;
-  border: 1px solid #0000000d;
-  box-shadow: var(--shxl);
+  border-radius: 14px;
+  box-shadow: 0 18px 50px #0b3d2a33;
+  overflow: hidden;
 }
-.auth-panel,
+
+/* Kiri: maskot */
 .auth-art {
-  position: absolute;
-  top: var(--gap);
-  bottom: var(--gap);
-  width: calc(50% - var(--gap) * 1.5);
-}
-.auth-panel {
-  left: var(--gap);
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 24px 32px;
-  overflow-y: auto;
+  justify-content: center;
+  padding: 32px 24px;
 }
-.auth-art {
-  right: var(--gap);
-  border-radius: 24px;
-  overflow: hidden;
+.auth-mascot {
+  position: relative;
+  width: 100%;
+  display: flex;
+  justify-content: center;
 }
-.auth-card.ready .auth-panel,
-.auth-card.ready .auth-art {
-  transition: transform 0.7s cubic-bezier(0.77, 0, 0.18, 1);
+.auth-mascot::before {
+  /* lingkaran mint tipis di belakang maskot */
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 300px;
+  height: 300px;
+  transform: translate(-50%, -52%);
+  border-radius: 50%;
+  background: #f0faf4;
 }
-/* Mode pemilik: ilustrasi bergeser ke kiri, formulir ke kanan */
-.auth-body[data-peran="pemilik"] .auth-art {
-  transform: translateX(calc(-100% - var(--gap)));
+.auth-mascot .mascot-stage {
+  position: relative;
+  width: min(100%, 340px);
 }
-.auth-body[data-peran="pemilik"] .auth-panel {
-  transform: translateX(calc(100% + var(--gap)));
+.auth-caption {
+  margin-top: 22px;
+  max-width: 260px;
+  text-align: center;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #5b7867;
 }
 
-/* Dua adegan ilustrasi saling pudar */
-.scene {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  transition: opacity 0.5s 0.15s;
-}
-.auth-body[data-peran="pencari"] .scene-pencari,
-.auth-body[data-peran="pemilik"] .scene-pemilik {
-  opacity: 1;
-}
-.scene svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.auth-art-text {
-  position: absolute;
-  left: 24px;
-  right: 24px;
-  top: 24px;
-  color: #fff;
-  font-weight: 800;
-  font-size: 1.35rem;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
-}
-.auth-art-text small {
-  display: block;
-  margin-top: 6px;
-  font-size: 0.8rem;
-  font-weight: 500;
-  opacity: 0.92;
-}
-.auth-points {
-  list-style: none;
-  margin-top: 14px;
+/* Kanan: formulir */
+.auth-panel {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  font-size: 0.82rem;
-  font-weight: 500;
-  letter-spacing: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 44px 26px;
 }
-.auth-points li {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-}
-.auth-points .material-symbols-outlined {
-  font-size: 18px;
-  color: var(--sc);
-}
-
-/* Teks yang berubah sesuai peran */
-[data-isi="pencari"] [data-only="pemilik"],
-[data-isi="pemilik"] [data-only="pencari"] {
-  display: none;
-}
-.auth-box {
-  transition: opacity 0.25s;
-}
-.auth-box.fading {
-  opacity: 0;
-}
-
 .auth-brand {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 1.25rem;
+  font-size: 1.1rem;
   font-weight: 800;
-  color: var(--ink);
+  color: #123320;
   letter-spacing: -0.02em;
-}
-.auth-brand b {
-  font-weight: 800;
 }
 .auth-brand span {
   color: var(--p);
 }
 .auth-brand img {
-  width: 40px;
-  height: 40px;
+  width: 34px;
+  height: 34px;
   object-fit: contain;
 }
 
@@ -211,11 +179,11 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   width: 100%;
-  max-width: 340px;
-  margin-top: 12px;
+  max-width: 260px;
+  margin-top: 18px;
   padding: 4px;
   border-radius: 9999px;
-  background: var(--low);
+  background: #eef7f1;
 }
 .role-thumb {
   position: absolute;
@@ -225,149 +193,153 @@
   width: calc(50% - 4px);
   border-radius: 9999px;
   background: #fff;
-  box-shadow: 0 1px 4px #0000001f;
-  transition: transform 0.45s cubic-bezier(0.77, 0, 0.18, 1), background 0.4s;
+  box-shadow: 0 1px 4px #0b3d2a24;
+  transition: transform 0.35s cubic-bezier(0.77, 0, 0.18, 1);
 }
 .auth-body[data-peran="pemilik"] .role-thumb {
   transform: translateX(100%);
-  background: #0b3d2a;
 }
 .role-btn {
   position: relative;
   z-index: 1;
-  padding: 8px 10px;
-  font-size: 0.8rem;
+  padding: 7px 10px;
+  font-size: 0.78rem;
   font-weight: 700;
-  color: var(--mut);
-  transition: color 0.3s;
+  color: #6b8576;
+  transition: color 0.25s;
 }
-.auth-body[data-peran="pencari"] .role-btn[data-peran="pencari"] {
-  color: var(--pd);
-}
+.auth-body[data-peran="pencari"] .role-btn[data-peran="pencari"],
 .auth-body[data-peran="pemilik"] .role-btn[data-peran="pemilik"] {
-  color: var(--sc);
+  color: #175e36;
 }
 
 .auth-box {
   width: 100%;
   max-width: 340px;
-  margin: auto 0;
-  padding: 8px 0;
+  margin-top: 22px;
+  transition: opacity 0.25s;
 }
-.auth-role {
-  display: block;
-  width: fit-content;
-  margin: 0 auto 10px;
-  padding: 4px 12px;
-  border-radius: 9999px;
-  background: var(--sc);
-  color: var(--on);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-.auth-role > span {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.auth-role .material-symbols-outlined {
-  font-size: 15px;
-}
-.auth-body[data-peran="pemilik"] .auth-role {
-  background: #0b3d2a;
-  color: var(--sc);
+.auth-box.fading {
+  opacity: 0;
 }
 .auth-title {
-  font-size: 1.6rem;
+  font-size: 1.5rem;
   font-weight: 800;
   letter-spacing: -0.03em;
   text-align: center;
   line-height: 1.2;
+  color: #123320;
 }
 .auth-sub {
-  margin: 6px 0 14px;
-  font-size: 0.85rem;
-  color: var(--mut);
+  margin: 6px 0 18px;
+  font-size: 0.84rem;
+  color: #5b7867;
   text-align: center;
 }
 .auth-form {
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 4px;
 }
 .auth-form[hidden],
 .auth-msg[hidden] {
   display: none;
 }
+
+/* Kolom isian: ikon di kiri, hanya garis bawah (tanpa kotak) */
 .auth-field {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--ink);
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  align-items: center;
+  column-gap: 10px;
+  padding: 10px 2px;
+  border-bottom: 1.5px solid #d5e8db;
+  transition: border-color 0.2s;
+}
+.auth-field:focus-within {
+  border-bottom-color: #175e36;
+}
+.auth-field > .material-symbols-outlined {
+  width: 22px;
+  overflow: hidden; /* sembunyikan teks ikon selama font ikon belum termuat */
+  white-space: nowrap;
+  font-size: 19px;
+  color: #8aa596;
+  transition: color 0.2s;
+}
+.auth-field:focus-within > .material-symbols-outlined {
+  color: #175e36;
 }
 .auth-field input {
   width: 100%;
-  padding: 0.62rem 0.95rem;
-  border: 1px solid transparent;
-  border-radius: 12px;
+  padding: 2px 0;
+  border: 0;
+  outline: none;
+  background: transparent;
   font-size: 0.9rem;
-  font-weight: 400;
-  background: var(--low);
-  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+  color: #123320;
 }
-.auth-field input:focus {
-  background: #fff;
-  border-color: var(--p);
-  box-shadow: 0 0 0 3px #00a86b33;
+.auth-field input::placeholder {
+  color: #9db3a6;
 }
-.auth-body[data-peran="pemilik"] .auth-field input:focus {
-  border-color: var(--pd);
-  box-shadow: 0 0 0 3px #006d4333;
+.auth-field input:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 40px #fff inset;
 }
 .auth-hint {
+  display: block;
+  margin: 2px 0 0 32px;
   font-size: 0.72rem;
-  font-weight: 400;
-  color: #5a687c;
+  color: #6b8576;
 }
 .pw-wrap {
   position: relative;
   display: flex;
+  align-items: center;
 }
 .pw-wrap input {
   padding-right: 4.5rem;
 }
 .pw-toggle {
   position: absolute;
-  right: 12px;
+  right: 0;
   top: 50%;
   transform: translateY(-50%);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 600;
-  color: var(--mut);
+  color: #6b8576;
 }
 .pw-toggle:hover {
-  color: var(--pd);
+  color: #175e36;
 }
+
+/* Tautan "Lupa password?" di bawah kolom password */
+.auth-lupa {
+  align-self: flex-end;
+  margin: 6px 0 0;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #5b7867;
+}
+.auth-lupa:hover {
+  color: #175e36;
+  text-decoration: underline;
+}
+
+/* Tombol berbentuk pil di tengah */
 .auth-submit {
-  margin-top: 8px;
-  padding: 0.85rem;
-  border-radius: 12px;
-  background: linear-gradient(135deg, var(--p), var(--pd));
+  align-self: center;
+  min-width: 180px;
+  margin-top: 20px;
+  padding: 0.72rem 2rem;
+  border-radius: 9999px;
+  background: #175e36;
   color: #fff;
   font-weight: 700;
   font-size: 0.9rem;
-  box-shadow: 0 4px 12px #00a86b40;
-  transition: transform 0.15s, box-shadow 0.15s;
-}
-.auth-body[data-peran="pemilik"] .auth-submit {
-  background: linear-gradient(135deg, var(--pd), #0b3d2a);
-  box-shadow: 0 4px 12px #0b3d2a59;
+  transition: transform 0.15s, background 0.2s;
 }
 .auth-submit:hover {
+  background: #124c2b;
   transform: translateY(-1px);
 }
 .auth-submit:disabled {
@@ -376,23 +348,23 @@
   transform: none;
 }
 .auth-switch {
-  margin-top: 6px;
+  margin-top: 18px;
   text-align: center;
-  font-size: 0.8rem;
-  color: var(--mut);
+  font-size: 0.82rem;
+  color: #5b7867;
 }
 .auth-switch .auth-tab {
   font-weight: 700;
-  color: var(--pd);
+  color: #175e36;
 }
 .auth-switch .auth-tab:hover {
   text-decoration: underline;
 }
 .auth-msg {
-  padding: 10px 12px;
-  border-radius: 12px;
-  font-size: 0.82rem;
-  margin-bottom: 14px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  margin-bottom: 12px;
 }
 .auth-msg.error {
   background: #ffebeb;
@@ -400,59 +372,54 @@
 }
 .auth-msg.ok {
   background: #e3f7ee;
-  color: var(--pd);
+  color: #175e36;
 }
 .auth-back {
-  margin-top: auto;
+  margin-top: 22px;
   font-size: 0.78rem;
   font-weight: 600;
-  color: var(--mut);
+  color: #6b8576;
 }
 .auth-back:hover {
-  color: var(--pd);
+  color: #175e36;
+}
+
+/* Teks yang berubah sesuai peran */
+[data-isi="pencari"] [data-only="pemilik"],
+[data-isi="pemilik"] [data-only="pencari"] {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .auth-card.ready .auth-panel,
-  .auth-card.ready .auth-art,
   .role-thumb,
-  .scene {
+  .auth-box {
     transition: none;
   }
 }
 
-/* HP & tablet: ilustrasi disembunyikan, kartu tetap berukuran seragam */
+/* HP & tablet: satu kolom, maskot kecil di atas formulir */
 @media (max-width: 860px) {
+  .auth-main {
+    padding: 14px;
+  }
   .auth-card {
-    max-width: 460px;
-    height: auto;
+    max-width: 440px;
     min-height: 0;
-    border-radius: 24px;
+    grid-template-columns: 1fr;
   }
   .auth-art {
+    padding: 22px 16px 0;
+  }
+  .auth-mascot::before {
+    display: none;
+  }
+  .auth-mascot .mascot-stage {
+    width: 160px;
+  }
+  .auth-caption {
     display: none;
   }
   .auth-panel {
-    position: relative;
-    inset: auto;
-    width: 100%;
-    min-height: 740px;
-    padding: 24px 16px;
-    transform: none !important;
+    padding: 8px 22px 26px;
   }
-  .auth-title {
-    font-size: 1.6rem;
-  }
-}
-
-/* Tautan "Lupa password?" di bawah kolom password */
-.auth-lupa {
-  align-self: flex-end;
-  margin: -4px 0 2px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--pd);
-}
-.auth-lupa:hover {
-  text-decoration: underline;
 }

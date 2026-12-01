@@ -1,6 +1,20 @@
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
 
+// Maskot interaktif (js/core/mascot.js): menutup mata saat mengisi password, melirik saat mengisi
+// email/nama, dan bereaksi pada hasil masuk atau daftar.
+const mascot =
+  window.MascotLoginController && document.querySelector("#mascotStage")
+    ? new MascotLoginController("#mascotStage")
+    : null;
+if (mascot) {
+  document.querySelectorAll(".auth-form input:not([type=password])").forEach((i) => mascot.bindEmail(i));
+  document.querySelectorAll(".auth-form input[type=password]").forEach((i) => {
+    const t = i.nextElementSibling; // tombol Lihat/Sembunyikan (ditangani kode di bawah)
+    mascot.bindPassword(i, t && t.classList.contains("pw-toggle") ? t : null, { toggleSelf: false });
+  });
+}
+
 // Tujuan setelah login: hanya nama file .html lokal (mencegah pengalihan ke situs lain)
 const nextParam = params.get("next") || "";
 const nextValid = /^[\w-]+\.html(\?[\w=&%.-]*)?$/.test(nextParam);
@@ -26,6 +40,7 @@ function pesan(teks, jenis = "error") {
   el.textContent = teks;
   el.className = "auth-msg " + jenis;
   el.hidden = !teks;
+  if (mascot && teks) (jenis === "error" ? mascot.triggerError() : mascot.triggerSuccess());
 }
 
 // Judul dan keterangan di atas formulir untuk tiap peran dan mode
@@ -66,6 +81,7 @@ const JUDUL = {
 
 function setTab(nama) {
   tab = nama;
+  if (mascot) mascot.setState("idle");
   $("#authTitle").textContent = JUDUL[peran][nama][0];
   $("#authSub").textContent = JUDUL[peran][nama][1];
   $("#formMasuk").hidden = nama !== "masuk";
@@ -158,6 +174,10 @@ $("#formMasuk").addEventListener("submit", (e) => {
     if (p && p.role !== peran) {
       await Auth.signOut();
       throw new Error("salah-tab-" + p.role);
+    }
+    if (mascot) {
+      mascot.triggerSuccess(0); // maskot senang sebentar sebelum pindah halaman
+      await new Promise((r) => setTimeout(r, 900));
     }
     location.replace(tujuan(p && p.role));
   });

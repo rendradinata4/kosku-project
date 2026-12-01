@@ -4,11 +4,24 @@
 
 const $ = (s) => document.querySelector(s);
 
+// Maskot interaktif (js/core/mascot.js): menutup mata saat mengisi password
+const mascot =
+  window.MascotLoginController && document.querySelector("#mascotStage")
+    ? new MascotLoginController("#mascotStage")
+    : null;
+if (mascot) {
+  document.querySelectorAll("#formSandi input[type=password]").forEach((i) => {
+    const t = i.nextElementSibling;
+    mascot.bindPassword(i, t && t.classList.contains("pw-toggle") ? t : null, { toggleSelf: false });
+  });
+}
+
 function pesan(teks, jenis = "error") {
   const el = $("#msg");
   el.textContent = teks;
   el.className = "auth-msg " + jenis;
   el.hidden = !teks;
+  if (mascot && teks && jenis === "error") mascot.triggerError();
 }
 
 function terjemah(err) {
@@ -69,6 +82,10 @@ $("#formSandi").addEventListener("submit", async (e) => {
   try {
     await Auth.ubahSandi(baru);
     await Auth.signOut(); // keluar dulu agar pengguna masuk dengan password baru lewat tab yang sesuai perannya
+    if (mascot) {
+      mascot.triggerSuccess(0);
+      await new Promise((r) => setTimeout(r, 900));
+    }
     location.replace("masuk.html?reset=1");
   } catch (err) {
     pesan(terjemah(err));

@@ -2,6 +2,18 @@
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
 
+// Maskot interaktif (js/core/mascot.js)
+const mascot =
+  window.MascotLoginController && document.querySelector("#mascotStage")
+    ? new MascotLoginController("#mascotStage", {
+        emailInput: document.querySelector("input[name=email]"),
+      })
+    : null;
+if (mascot) {
+  const pw = document.querySelector("input[name=password]");
+  mascot.bindPassword(pw, pw.nextElementSibling, { toggleSelf: false });
+}
+
 // Tujuan setelah login: hanya nama file .html lokal (mencegah pengalihan ke situs lain)
 const nextParam = params.get("next") || "";
 const nextValid = /^[\w-]+\.html(\?[\w=&%.-]*)?$/.test(nextParam);
@@ -12,6 +24,7 @@ function pesan(teks) {
   el.textContent = teks;
   el.className = "auth-msg error";
   el.hidden = !teks;
+  if (mascot && teks) mascot.triggerError();
 }
 
 // Tombol Lihat/Sembunyikan password
@@ -37,6 +50,10 @@ $("#formAdmin").addEventListener("submit", async (e) => {
     if (!p || p.role !== "admin") {
       await Auth.signOut();
       throw new Error("invalid login");
+    }
+    if (mascot) {
+      mascot.triggerSuccess(0);
+      await new Promise((r) => setTimeout(r, 900));
     }
     location.replace(TUJUAN);
   } catch (err) {
